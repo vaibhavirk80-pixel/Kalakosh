@@ -1,0 +1,42 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #0b0b1a;
+    color: #f5f0e6;
+    font-family: 'Inter', sans-serif;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: 'Playfair Display', Georgia, serif;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-white/[0.04] backdrop-blur-md border border-white/10 rounded-2xl transition-all duration-300;
+  }
+  .glass-card-hover {
+    @apply hover:border-saffron/40 hover:bg-white/[0.06] hover:shadow-glow;
+  }
+  .btn-saffron {
+    @apply bg-gradient-to-r from-saffron to-terracotta text-midnight font-semibold px-5 py-2.5 rounded-xl shadow-glow hover:brightness-110 active:scale-[0.98] transition-all disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+  .btn-outline {
+    @apply border border-white/20 text-ivory px-5 py-2.5 rounded-xl hover:border-saffron/60 hover:text-saffron hover:bg-saffron/5 transition-all;
+  }
+  .input-dark {
+    @apply w-full bg-midnightLight/90 border border-white/15 rounded-xl px-4 py-2.5 text-ivory placeholder-ivory/40 focus:outline-none focus:border-saffron focus:ring-1 focus:ring-saffron/50 transition;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}

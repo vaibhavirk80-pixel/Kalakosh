@@ -1,0 +1,555 @@
+{
+  "info": {
+    "name": "KalaKosh — Local Artisan & Handicraft Portal API",
+    "description": "Complete Postman collection covering Auth, Artisans, Categories, Products, Enquiries, Admin, and negative test cases (400/401/403).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000/api" },
+    { "key": "token", "value": "" },
+    { "key": "categoryId", "value": "" },
+    { "key": "productId", "value": "" },
+    { "key": "artisanUserId", "value": "" },
+    { "key": "enquiryId", "value": "" },
+    { "key": "targetUserId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Register Customer",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Kavya Rao\",\n  \"email\": \"kavya@example.com\",\n  \"password\": \"Craft2026\",\n  \"role\": \"customer\",\n  \"phone\": \"+91 98450 55667\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Admin - Auto Saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test('Status is 200', () => pm.response.to.have.status(200));",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@kalakosh.in\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Artisan - Auto Saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "  pm.collectionVariables.set('artisanUserId', res.data.user._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"raghav@kalakosh.in\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Login (Customer - Auto Saves Token)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.token) {",
+                  "  pm.collectionVariables.set('token', res.data.token);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"arjun@example.com\",\n  \"password\": \"Password123\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User (/me)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Categories",
+      "item": [
+        {
+          "name": "Get All Categories (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.length > 0) {",
+                  "  pm.collectionVariables.set('categoryId', res.data[0]._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/categories"
+          }
+        },
+        {
+          "name": "Create Category (Admin)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Leather & Puppetry\",\n  \"description\": \"Traditional shadow puppets and hand-tooled leather crafts.\",\n  \"icon\": \"🎭\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Category (Admin)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/categories/{{categoryId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Pottery & Terracotta\",\n  \"description\": \"Updated handcrafted earthenware and terracotta vessels.\",\n  \"icon\": \"🏺\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Delete Category (Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/categories/{{categoryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Artisans",
+      "item": [
+        {
+          "name": "List All Artisans (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/artisans"
+          }
+        },
+        {
+          "name": "Get Artisan Profile & Products (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/artisans/{{artisanUserId}}"
+          }
+        },
+        {
+          "name": "Create Artisan Profile (Artisan)",
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/artisans/profile",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "craftSpecialty", "value": "Bidriware Metal Inlay", "type": "text" },
+                { "key": "bio", "value": "Crafting silver-inlaid blackened zinc alloy artifacts in Bidar for over 12 years.", "type": "text" },
+                { "key": "location", "value": "Bidar, Karnataka", "type": "text" },
+                { "key": "experienceYears", "value": "12", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Artisan Profile (Artisan)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/artisans/profile",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "craftSpecialty", "value": "Channapatna Lacquerware & Terracotta", "type": "text" },
+                { "key": "bio", "value": "Third-generation master artisan crafting eco-friendly wooden toys and pit-fired pottery.", "type": "text" },
+                { "key": "location", "value": "Channapatna, Karnataka", "type": "text" },
+                { "key": "experienceYears", "value": "19", "type": "text" }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Products",
+      "item": [
+        {
+          "name": "Browse & Filter Products (Public)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data.products && res.data.products.length > 0) {",
+                  "  pm.collectionVariables.set('productId', res.data.products[0]._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/products?search=terracotta&minPrice=500&maxPrice=5000&sort=price_asc&page=1&limit=9"
+          }
+        },
+        {
+          "name": "Get Product Details (Public)",
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        },
+        {
+          "name": "Get Artisan's Own Products (Artisan)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/mine"
+          }
+        },
+        {
+          "name": "Create Product (Artisan)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('productId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "url": "{{baseUrl}}/products",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "name", "value": "Hand-Painted Terracotta Diya Platter", "type": "text" },
+                { "key": "category", "value": "{{categoryId}}", "type": "text" },
+                { "key": "description", "value": "Set of seven handcrafted festival diyas painted with natural ochre and saffron motifs.", "type": "text" },
+                { "key": "price", "value": "950", "type": "text" },
+                { "key": "availability", "value": "in_stock", "type": "text" },
+                { "key": "stockQuantity", "value": "10", "type": "text" },
+                { "key": "materials", "value": "River Terracotta Clay", "type": "text" },
+                { "key": "tags", "value": "diya,festive,terracotta", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Update Product (Owner Artisan or Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/products/{{productId}}",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                { "key": "price", "value": "1050", "type": "text" },
+                { "key": "availability", "value": "made_to_order", "type": "text" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Get Enquiries for Product (Nested Route)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/products/{{productId}}/enquiries"
+          }
+        },
+        {
+          "name": "Delete Product (Owner Artisan or Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/products/{{productId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Enquiries",
+      "item": [
+        {
+          "name": "Create Enquiry (Customer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "if (res.data && res.data._id) {",
+                  "  pm.collectionVariables.set('enquiryId', res.data._id);",
+                  "}"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/enquiries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": \"{{productId}}\",\n  \"message\": \"Could you confirm delivery time to Mysuru and whether gift packaging is included?\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get My Enquiries (Customer)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/enquiries/my"
+          }
+        },
+        {
+          "name": "Get Received Enquiries (Artisan)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/enquiries/received"
+          }
+        },
+        {
+          "name": "Respond to Enquiry (Owner Artisan)",
+          "request": {
+            "method": "PUT",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/enquiries/{{enquiryId}}/respond",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"response\": \"Delivery to Mysuru takes 3 business days and eco-friendly jute gift wrapping is complimentary.\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Close Enquiry (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/enquiries/{{enquiryId}}/close"
+          }
+        },
+        {
+          "name": "Delete Enquiry (Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/enquiries/{{enquiryId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin",
+      "item": [
+        {
+          "name": "Dashboard Stats (Admin)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        },
+        {
+          "name": "List All Users (Admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const res = pm.response.json();",
+                  "const nonAdmin = (res.data || []).find(u => u.role !== 'admin');",
+                  "if (nonAdmin) pm.collectionVariables.set('targetUserId', nonAdmin._id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/users"
+          }
+        },
+        {
+          "name": "Toggle User Active Status (Admin)",
+          "request": {
+            "method": "PUT",
+            "url": "{{baseUrl}}/admin/users/{{targetUserId}}/toggle-active"
+          }
+        },
+        {
+          "name": "Delete User (Admin)",
+          "request": {
+            "method": "DELETE",
+            "url": "{{baseUrl}}/admin/users/{{targetUserId}}"
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. Negative Tests (400 / 401 / 403)",
+      "item": [
+        {
+          "name": "400 Validation Failure - Weak Password & Admin Self-Register",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Returns 400 Bad Request', () => pm.response.to.have.status(400));",
+                  "const res = pm.response.json();",
+                  "pm.test('Contains validation errors array', () => pm.expect(res.data).to.be.an('array'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"A\",\n  \"email\": \"invalid-email\",\n  \"password\": \"short\",\n  \"role\": \"admin\"\n}"
+            }
+          }
+        },
+        {
+          "name": "400 Validation Failure - Short Enquiry & Invalid MongoId",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Returns 400 Bad Request', () => pm.response.to.have.status(400));"]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/enquiries",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"product\": \"not-a-mongo-id\",\n  \"message\": \"Hi\"\n}"
+            }
+          }
+        },
+        {
+          "name": "401 Unauthorized - Missing Bearer Token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": ["pm.test('Returns 401 Unauthorized', () => pm.response.to.have.status(401));"]
+              }
+            }
+          ],
+          "request": {
+            "auth": { "type": "noauth" },
+            "method": "GET",
+            "url": "{{baseUrl}}/auth/me"
+          }
+        },
+        {
+          "name": "403 Forbidden - Non-Admin Accessing Admin Stats",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('Run after Customer/Artisan login -> Returns 403', () => pm.response.to.have.status(403));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/admin/stats"
+          }
+        }
+      ]
+    }
+  ]
+}
